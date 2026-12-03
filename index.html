@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MedixOS – An Interactive Hospital Portal and Staff Management Dashboard for AP6 Object-Oriented JavaScript." />
+  <title>MedixOS | Hospital Portal & Staff Management</title>
+
+  <!-- Google Fonts: Inter for UI, JetBrains Mono for log panel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       APP SHELL — Top-level layout wrapper
+  ============================================================ -->
+  <div class="app-shell">
+
+    <!-- ── HEADER ─────────────────────────────────────────────── -->
+    <header class="site-header" role="banner">
+      <div class="header-brand">
+        <!-- SVG pulse-cross logo mark -->
+        <svg class="brand-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="url(#brandGrad)"/>
+          <path d="M20 8v24M8 20h24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="4" fill="#fff" opacity="0.9"/>
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <h1 class="brand-name">MedixOS</h1>
+          <span class="brand-tagline">Hospital Portal &amp; Staff Management</span>
+        </div>
+      </div>
+
+      <div class="header-stats" aria-label="Live system statistics">
+        <div class="stat-pill" id="stat-total">
+          <span class="stat-label">Total Staff</span>
+          <span class="stat-value" id="stat-total-value">0</span>
+        </div>
+        <div class="stat-pill" id="stat-certified">
+          <span class="stat-label">Certified</span>
+          <span class="stat-value" id="stat-certified-value">0</span>
+        </div>
+        <div class="status-badge" aria-live="polite">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          System Online
+        </div>
+      </div>
+    </header>
+    <!-- ── END HEADER ─────────────────────────────────────────── -->
+
+    <!-- ── MAIN CONTENT AREA ──────────────────────────────────── -->
+    <main class="main-content" role="main">
+
+      <!-- ── SIDEBAR: Staff Registration Panel ──────────────── -->
+      <aside class="sidebar" role="complementary" aria-label="Staff Registration Panel">
+        <div class="panel registration-panel">
+
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <h2 class="panel-title">Register Staff</h2>
+          </div>
+
+          <!-- ══════════════════════════════════════════════════
+               REGISTRATION FORM
+               Feeds data into the ES6 Class constructor (app.js)
+          ══════════════════════════════════════════════════ -->
+          <form id="registration-form" class="reg-form" novalidate aria-label="New staff registration">
+
+            <!-- Staff Name -->
+            <div class="form-group">
+              <label class="form-label" for="input-name">Full Name</label>
+              <input
+                class="form-input"
+                type="text"
+                id="input-name"
+                name="staffName"
+                placeholder="e.g. Dr. Elena Vasquez"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <!-- Medical Role -->
+            <div class="form-group">
+              <label class="form-label" for="input-role">Medical Role</label>
+              <div class="select-wrapper">
+                <select class="form-select" id="input-role" name="staffRole" required>
+                  <option value="" disabled selected>Select a Role…</option>
+                  <option value="Attending Physician">Attending Physician</option>
+                  <option value="Resident Physician">Resident Physician</option>
+                  <option value="Surgeon">Surgeon</option>
+                  <option value="Head Nurse">Head Nurse</option>
+                  <option value="Registered Nurse">Registered Nurse</option>
+                  <option value="Anesthesiologist">Anesthesiologist</option>
+                  <option value="Radiologist">Radiologist</option>
+                  <option value="Pharmacist">Pharmacist</option>
+                  <option value="Lab Technician">Lab Technician</option>
+                  <option value="Paramedic">Paramedic</option>
+                </select>
+                <svg class="select-arrow" viewBox="0 0 10 6" aria-hidden="true">
+                  <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Base Hours Per Week -->
+            <div class="form-group">
+              <label class="form-label" for="input-hours">
+                Weekly Base Hours
+                <span class="label-hint" id="hours-display">40 hrs</span>
+              </label>
+              <input
+                class="form-range"
+                type="range"
+                id="input-hours"
+                name="baseHours"
+                min="20"
+                max="80"
+                step="4"
+                value="40"
+                aria-describedby="hours-display"
+              />
+              <div class="range-labels" aria-hidden="true">
+                <span>20</span><span>80</span>
+              </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 FACTORY FUNCTION SECTION
+                 This fieldset controls which certification the
+                 Factory Function will generate (app.js)
+            ══════════════════════════════════════════════════ -->
+            <fieldset class="form-fieldset" id="clearance-fieldset">
+              <legend class="fieldset-legend">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Medical Clearance <span class="legend-tag">Factory Function</span>
+              </legend>
+
+              <div class="form-group toggle-group">
+                <label class="toggle-label" for="toggle-clearance">
+                  Issue a Clearance Certificate?
+                </label>
+                <label class="toggle-switch" aria-label="Toggle clearance certificate">
+                  <input type="checkbox" id="toggle-clearance" name="hasClearance" />
+                  <span class="toggle-track">
+                    <span class="toggle-thumb"></span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="clearance-options" id="clearance-options" aria-hidden="true">
+                <div class="form-group">
+                  <label class="form-label" for="input-clearance-type">Clearance Type</label>
+                  <div class="select-wrapper">
+                    <select class="form-select" id="input-clearance-type" name="clearanceType" disabled>
+                      <option value="ER Clearance">ER Clearance</option>
+                      <option value="ICU Certified">ICU Certified</option>
+                      <option value="Pediatric Clearance">Pediatric Clearance</option>
+                      <option value="Surgical Clearance">Surgical Clearance</option>
+                      <option value="Trauma Clearance">Trauma Clearance</option>
+                      <option value="Oncology Clearance">Oncology Clearance</option>
+                    </select>
+                    <svg class="select-arrow" viewBox="0 0 10 6" aria-hidden="true">
+                      <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="input-clearance-level">Clearance Level</label>
+                  <div class="level-selector" role="group" aria-label="Clearance level selection">
+                    <input type="radio" name="clearanceLevel" id="level-standard" value="Standard" checked />
+                    <label for="level-standard" class="level-pill">Standard</label>
+                    <input type="radio" name="clearanceLevel" id="level-advanced" value="Advanced" />
+                    <label for="level-advanced" class="level-pill">Advanced</label>
+                    <input type="radio" name="clearanceLevel" id="level-critical" value="Critical" />
+                    <label for="level-critical" class="level-pill">Critical</label>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <!-- ── End Factory Function Section ─────────────── -->
+
+            <!-- Validation Error Display -->
+            <div class="form-error" id="form-error" role="alert" aria-live="assertive" hidden></div>
+
+            <!-- Submit -->
+            <button class="btn-register" type="submit" id="btn-register">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;">
+                <path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              Register Staff Member
+            </button>
+
+          </form>
+          <!-- ── End Registration Form ────────────────────── -->
+
+        </div>
+        <!-- ── End Registration Panel ─────────────────────── -->
+
+        <!-- Quick Reference Card -->
+        <div class="panel quick-ref-panel" aria-label="OOP Concepts Quick Reference">
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h2 class="panel-title">OOP Concepts Active</h2>
+          </div>
+          <ul class="concept-list" role="list">
+            <li class="concept-item concept-active">
+              <span class="concept-badge badge-class">Class</span>
+              <span class="concept-desc"><code>MedicalStaff</code> — ES6 Base Class with constructor &amp; method</span>
+            </li>
+            <li class="concept-item concept-active">
+              <span class="concept-badge badge-factory">Factory</span>
+              <span class="concept-desc"><code>createClearance()</code> — Factory Function returns a plain object</span>
+            </li>
+            <li class="concept-item concept-active">
+              <span class="concept-badge badge-subclass">Subclass</span>
+              <span class="concept-desc"><code>Physician, Nurse, Surgeon…</code> — Extend base via <code>extends</code> &amp; <code>super()</code></span>
+            </li>
+            <li class="concept-item concept-active">
+              <span class="concept-badge badge-registry">Registry</span>
+              <span class="concept-desc"><code>HospitalStaffFactory</code> — Object Map resolves subclass at runtime</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+      <!-- ── End Sidebar ─────────────────────────────────────── -->
+
+      <!-- ── MAIN PANEL: Roster Grid ──────────────────────────── -->
+      <section class="roster-section" aria-label="Medical Staff Roster">
+        <div class="panel roster-panel">
+
+          <div class="panel-header roster-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <svg class="panel-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M9 7a4 4 0 110 8 4 4 0 010-8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h2 class="panel-title">Medical Roster</h2>
+            </div>
+            <div class="roster-controls">
+              <input
+                class="roster-search"
+                type="search"
+                id="roster-search"
+                placeholder="Search staff…"
+                aria-label="Search staff roster"
+                autocomplete="off"
+              />
+              <button class="btn-clear-roster" id="btn-clear" type="button" aria-label="Clear all staff from roster">
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <!-- Staff Cards render here via JS -->
+          <div class="roster-grid" id="roster-grid" role="list" aria-live="polite" aria-label="Staff roster cards">
+            <!-- Empty state shown until staff are registered -->
+            <div class="empty-state" id="empty-state" role="listitem">
+              <svg viewBox="0 0 80 80" fill="none" aria-hidden="true" class="empty-icon">
+                <circle cx="40" cy="40" r="38" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.3"/>
+                <path d="M40 28v12M40 46v4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+                <circle cx="40" cy="22" r="3" fill="currentColor" opacity="0.3"/>
+              </svg>
+              <p class="empty-title">No Staff Registered</p>
+              <p class="empty-subtitle">Use the registration panel to add your first medical staff member.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+      <!-- ── End Roster Section ─────────────────────────────── -->
+
+    </main>
+    <!-- ── End Main Content Area ──────────────────────────────── -->
+
+    <!-- ── HOSPITAL CORE LOGS ──────────────────────────────────── -->
+    <!--
+      This panel mirrors all console.log() calls from app.js
+      into the UI so the professor can watch code execute live.
+    -->
+    <footer class="logs-footer" role="contentinfo">
+      <div class="logs-panel">
+        <div class="logs-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:18px;height:18px;color:var(--clr-accent-green);">
+              <path d="M8 9l3 3-3 3M13 15h3M3 6h18M3 18h18M3 12h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2 class="logs-title">Hospital Core Logs</h2>
+            <span class="logs-subtitle">— live execution output</span>
+          </div>
+          <button class="btn-clear-logs" id="btn-clear-logs" type="button" aria-label="Clear log output">
+            Clear Logs
+          </button>
+        </div>
+        <div class="logs-body" id="logs-body" role="log" aria-live="polite" aria-label="Live execution logs">
+          <p class="log-entry log-system" id="log-welcome">
+            <span class="log-time">00:00:00</span>
+            <span class="log-tag tag-system">SYSTEM</span>
+            MedixOS initialized — Awaiting staff registration…
+          </p>
+        </div>
+      </div>
+    </footer>
+    <!-- ── End Hospital Core Logs ─────────────────────────────── -->
+
+  </div>
+  <!-- ── End App Shell ──────────────────────────────────────────── -->
+
+  <!-- Main application script (module) -->
+  <script src="app.js" defer></script>
+
+</body>
+</html>
